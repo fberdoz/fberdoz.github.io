@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Hugo build output
+public/
+resources/
+.hugo_build.lock
+
+# Generated from the knowledge-base on every deploy (never commit):
+# - data/*.yaml                 copied from KB cv/ (holds private contact fields)
+# - static/papers/cv*.pdf       copied from KB cv/
+# - content/projects/*.md       generated from KB projects/*/page.md
+# - static/projects/            assets of those project pages
+# - content/teaching/*-guide.md copied verbatim from KB notes/guides/
+# For local dev, see "Local development" in README.md.
+data/*.yaml
+static/papers/cv.pdf
+static/papers/cv-long.pdf
+content/projects/*.md
+!content/projects/_index.md
+static/projects/
+content/teaching/*-guide.md
+_kb/

@@ -1,0 +1,119 @@
+{{ define "main" }}
+{{ $cv := .Site.Data.cv }}
+
+<div class="article-header">
+  <div class="cv-title-row">
+    <div class="cv-title-left">
+      <h1>Curriculum Vitae</h1>
+      <a href="/papers/cv-long.pdf" download class="cv-pdf-btn" title="Download PDF">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/><text x="12" y="17.5" font-size="6" font-weight="700" font-family="Arial,sans-serif" text-anchor="middle" fill="currentColor">PDF</text></svg>
+      </a>
+    </div>
+    <div class="cv-title-social">
+      {{ partial "social-icons.html" . }}
+    </div>
+  </div>
+  <p class="text-dim">{{ $cv.first_name }} {{ $cv.last_name }}</p>
+  <p class="text-dim">{{ $cv.title }}</p>
+  <p class="text-dim">{{ $cv.affiliation }}</p>
+</div>
+
+<!-- Education -->
+{{ with $cv.education }}
+<section class="cv-section">
+  <h2>Education</h2>
+  {{ range . }}
+  <div class="cv-entry{{ if .indent }} cv-entry--indent{{ end }}">
+    <h3>{{ .degree }}</h3>
+    <div class="cv-meta">{{ .institution }} · {{ .period }}{{ with .gpa }} · GPA: {{ . }}{{ end }}</div>
+    {{ with .details }}
+    <ul>
+      {{ range . }}<li>{{ . }}</li>{{ end }}
+    </ul>
+    {{ end }}
+  </div>
+  {{ end }}
+</section>
+{{ end }}
+
+<!-- Experience -->
+{{ with $cv.experience }}
+<section class="cv-section">
+  <h2>Experience</h2>
+  {{ range . }}
+  <div class="cv-entry">
+    <h3>{{ .role }}</h3>
+    <div class="cv-meta">{{ .company }}{{ with .location }} · {{ . }}{{ end }} · {{ .period }}</div>
+    {{ with .details }}
+    <ul>
+      {{ range . }}<li>{{ . }}</li>{{ end }}
+    </ul>
+    {{ end }}
+  </div>
+  {{ end }}
+</section>
+{{ end }}
+
+<!-- Skills (hardcoded joke) -->
+<section class="cv-section">
+  <h2>Skills</h2>
+  <div class="cv-entry">
+    <p><strong>Programming:</strong>
+      <span style="text-decoration: line-through; opacity: 0.5;">
+      <em>Proficient:</em> Python · <em>Good:</em> C, C++, Bash · <em>Familiar:</em> Java, Fortran
+      </span>
+      <span style="background: var(--accent); color: var(--bg); padding: 0.1em 0.4em; border-radius: 4px; font-weight: bold; margin-left: 0.3em;">Vibing</span>
+    </p>
+  </div>
+</section>
+
+<!-- Grants -->
+{{ with $cv.grants }}
+<section class="cv-section">
+  <h2>Grants &amp; Awards</h2>
+  {{ range . }}
+  <div class="cv-entry">
+    <h3>{{ .title }}</h3>
+    <div class="cv-meta">{{ .year }}{{ with .details }} · {{ . }}{{ end }}</div>
+  </div>
+  {{ end }}
+</section>
+{{ end }}
+
+<!-- Languages -->
+{{ with $cv.languages }}
+<section class="cv-section">
+  <h2>Languages</h2>
+  <div class="cv-lang-grid">
+    {{ range . }}
+    <span><strong>{{ .name }}</strong> · {{ .level }}</span>
+    {{ end }}
+  </div>
+</section>
+{{ end }}
+
+<!-- Misc -->
+{{ with $cv.misc }}
+<section class="cv-section">
+  <h2>Other</h2>
+  {{ range . }}
+  <div class="cv-entry">
+    <p><strong>{{ .label }}:</strong> {{ .text | markdownify }}</p>
+  </div>
+  {{ end }}
+</section>
+{{ end }}
+
+<!-- References -->
+{{ with $cv.references }}
+<section class="cv-section">
+  <h2>References</h2>
+  {{ range . }}
+  <div class="cv-entry">
+    <p><strong><a href="{{ .url }}" target="_blank" rel="noopener">{{ .name }}</a></strong> · {{ .role }}</p>
+  </div>
+  {{ end }}
+</section>
+{{ end }}
+
+{{ end }}

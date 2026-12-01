@@ -1,0 +1,68 @@
+{{ define "main" }}
+
+<div class="article-header">
+  <h1>Publications</h1>
+  {{ with .Site.Data.publications.publications }}
+  <p class="text-dim">{{ len . }} publications</p>
+  {{ end }}
+</div>
+
+{{ $pubs := .Site.Data.publications.publications }}
+{{ $years := slice }}
+{{ range $pubs }}
+  {{ $years = $years | append .year }}
+{{ end }}
+{{ $years = sort ($years | uniq) "value" "desc" }}
+
+{{ range $year := $years }}
+<section class="pub-year-section">
+  <h2 class="pub-year">{{ $year }}</h2>
+  {{ range where $pubs "year" $year }}
+  <div class="pub-card">
+    <h3 class="pub-title">{{ .title }}</h3>
+    <div class="pub-meta">
+      {{ .authors | replaceRE "(Berdoz|F\\.\\s*Berdoz)" "<strong>$1</strong>" | safeHTML }}
+      &middot; {{ .venue }}{{ with .note }} {{ . }}{{ end }}
+    </div>
+
+    <div class="pub-badges">
+      {{ with .links }}{{ with .paper }}
+      <a class="pub-badge pub-badge--paper" href="{{ . }}" target="_blank" rel="noopener">Paper</a>
+      {{ end }}{{ end }}
+      {{ with .arxiv }}
+      <a class="pub-badge pub-badge--arxiv" href="https://arxiv.org/abs/{{ . }}" target="_blank" rel="noopener">arXiv</a>
+      {{ end }}
+      {{ with .project }}
+        {{ $projPage := $.Site.GetPage (printf "/projects/%s" .) }}
+        {{ if $projPage }}
+      <a class="pub-badge pub-badge--project" href="{{ $projPage.RelPermalink }}">Project</a>
+        {{ end }}
+      {{ end }}
+      {{ if .abstract }}
+      <button class="pub-badge pub-badge--toggle" onclick="this.classList.toggle('active');this.closest('.pub-card').querySelector('.pub-panel--abstract').classList.toggle('open')">Abstract</button>
+      {{ end }}
+      {{ if .bibtex }}
+      <button class="pub-badge pub-badge--toggle" onclick="this.classList.toggle('active');this.closest('.pub-card').querySelector('.pub-panel--bibtex').classList.toggle('open')">BibTeX</button>
+      {{ end }}
+    </div>
+
+    {{ with .abstract }}
+    <div class="pub-panel pub-panel--abstract">
+      <div class="pub-abstract">{{ . | markdownify }}</div>
+    </div>
+    {{ end }}
+
+    {{ with .bibtex }}
+    <div class="pub-panel pub-panel--bibtex">
+      <div class="pub-bibtex-wrap">
+        <pre class="pub-bibtex"><code>{{ . }}</code></pre>
+        <button class="pub-copy-btn" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>{this.textContent='Copy'},1500)})">Copy</button>
+      </div>
+    </div>
+    {{ end }}
+  </div>
+  {{ end }}
+</section>
+{{ end }}
+
+{{ end }}

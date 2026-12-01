@@ -1,0 +1,88 @@
+{{ define "main" }}
+
+{{/* Look up the matched publication entry from publications.yaml */}}
+{{ $pub := dict }}
+{{ $slug := .Params.publication | default "" }}
+{{ $found := false }}
+{{ if $slug }}
+  {{ range .Site.Data.publications.publications }}
+    {{ if eq (.project | default "") $slug }}
+      {{ $pub = . }}
+      {{ $found = true }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{/* Only render the project page if a matching publication exists */}}
+{{ if not $found }}
+<p class="text-dim">This project page has no matching entry in publications.yaml.</p>
+{{ else }}
+
+<div class="project-header">
+  <h1>{{ $pub.title }}</h1>
+
+  <p class="project-subtitle">{{ $pub.venue }} {{ $pub.year }}</p>
+  <p class="project-authors">{{ $pub.authors }}</p>
+
+  {{ with $pub.affiliation }}
+  <p class="project-affiliation">{{ . }}</p>
+  {{ end }}
+
+  {{ with $pub.tags }}
+  <div class="tags">
+    {{ range . }}<span class="tag">{{ . }}</span>{{ end }}
+  </div>
+  {{ end }}
+</div>
+
+{{/* Action buttons — all from YAML */}}
+<div class="project-actions">
+  {{ with $pub.arxiv }}
+  <a class="project-btn project-btn--arxiv" href="https://arxiv.org/abs/{{ . }}" target="_blank" rel="noopener">arXiv</a>
+  {{ end }}
+  {{ with $pub.links }}
+    {{ with .paper }}
+    <a class="project-btn project-btn--primary" href="{{ . }}" target="_blank" rel="noopener">Paper</a>
+    {{ end }}
+    {{ with .code }}
+    <a class="project-btn project-btn--primary" href="{{ . }}" target="_blank" rel="noopener">Code</a>
+    {{ end }}
+    {{ with .video }}
+    <a class="project-btn" href="{{ . }}" target="_blank" rel="noopener">Video</a>
+    {{ end }}
+    {{ with .slides }}
+    <a class="project-btn" href="{{ . }}" target="_blank" rel="noopener">Slides</a>
+    {{ end }}
+    {{ with .poster }}
+    <a class="project-btn" href="{{ . }}" target="_blank" rel="noopener">Poster</a>
+    {{ end }}
+  {{ end }}
+</div>
+
+<hr>
+
+{{/* Abstract from YAML */}}
+{{ with $pub.abstract }}
+<h2>Abstract</h2>
+<div class="pub-abstract" style="font-style: italic;">{{ . | markdownify }}</div>
+{{ end }}
+
+{{/* Markdown body from the content file */}}
+<div class="project-body">
+  {{ .Content }}
+</div>
+
+{{/* Citation section from YAML */}}
+{{ with $pub.bibtex }}
+<section class="project-citation">
+  <h2>Citation</h2>
+  <div class="pub-bibtex-wrap">
+    <pre class="pub-bibtex"><code>{{ . }}</code></pre>
+    <button class="pub-copy-btn" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent).then(()=>{this.textContent='Copied!';setTimeout(()=>{this.textContent='Copy'},1500)})">Copy</button>
+  </div>
+</section>
+{{ end }}
+
+{{ end }}{{/* end if $found */}}
+
+{{ end }}

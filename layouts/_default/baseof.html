@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  {{ partial "head.html" . }}
+</head>
+<body>
+  <div class="site-wrapper">
+    {{ partial "nav.html" . }}
+    <main>
+      <div class="container">
+        {{ block "main" . }}{{ end }}
+      </div>
+    </main>
+    {{ partial "footer.html" . }}
+  </div>
+
+  <script>
+    // Hamburger menu toggle
+    (function(){
+      const btn = document.getElementById('nav-hamburger');
+      const links = document.getElementById('nav-links');
+      if(!btn||!links) return;
+      btn.addEventListener('click', function(){
+        const open = btn.classList.toggle('open');
+        links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open);
+        btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      });
+      // close menu when a link is clicked
+      links.querySelectorAll('a').forEach(function(a){
+        a.addEventListener('click', function(){
+          btn.classList.remove('open');
+          links.classList.remove('open');
+          btn.setAttribute('aria-expanded','false');
+          btn.setAttribute('aria-label','Open menu');
+        });
+      });
+    })();
+
+    // Theme toggle
+    (function(){
+      const toggle = document.getElementById('theme-toggle');
+      const html = document.documentElement;
+      const stored = localStorage.getItem('theme');
+      if(stored) html.setAttribute('data-theme', stored);
+      else if(window.matchMedia('(prefers-color-scheme: light)').matches) html.setAttribute('data-theme','light');
+      if(toggle) toggle.addEventListener('click', function(){
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        toggle.textContent = next === 'dark' ? '☀' : '☾';
+      });
+      // set initial icon
+      if(toggle) toggle.textContent = html.getAttribute('data-theme') === 'dark' ? '☀' : '☾';
+    })();
+  </script>
+</body>
+</html>

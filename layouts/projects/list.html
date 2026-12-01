@@ -1,0 +1,70 @@
+{{ define "main" }}
+
+<div class="article-header">
+  <h1>{{ .Title }}</h1>
+  {{ with .Description }}<p class="text-dim">{{ . }}</p>{{ end }}
+</div>
+
+{{/* Build a list of publications that have a project slug */}}
+{{ $pubs := .Site.Data.publications.publications }}
+{{ $projectSlugs := slice }}
+{{ range $pubs }}
+  {{ with .project }}
+    {{ $projectSlugs = $projectSlugs | append . }}
+  {{ end }}
+{{ end }}
+
+{{/* Only show content pages whose publication slug matches a YAML entry */}}
+{{ $pages := where .Pages "Kind" "page" }}
+{{ $shown := slice }}
+{{ range $pages }}
+  {{ $slug := .Params.publication | default "" }}
+  {{ if in $projectSlugs $slug }}
+    {{ $shown = $shown | append . }}
+  {{ end }}
+{{ end }}
+
+{{/* Build a combined list of {page, pub} pairs, then sort by year desc */}}
+{{ $pairs := slice }}
+{{ range $shown }}
+  {{ $slug := .Params.publication }}
+  {{ $pub := dict }}
+  {{ range $pubs }}
+    {{ if eq (.project | default "") $slug }}
+      {{ $pub = . }}
+    {{ end }}
+  {{ end }}
+  {{ $pairs = $pairs | append (dict "page" . "pub" $pub "year" ($pub.year | default 0)) }}
+{{ end }}
+{{ $pairs = sort $pairs "year" "desc" }}
+
+{{ if $pairs }}
+<div class="project-grid">
+  {{ range $pairs }}
+  {{ $pub := .pub }}
+  {{ $page := .page }}
+  {{ $slug := $page.Params.publication }}
+  <a class="project-card" href="{{ $page.RelPermalink }}">
+    {{ with $pub.thumbnail }}
+    <div class="project-card-thumb">
+      <img src="/projects/{{ $slug }}/{{ . }}" alt="{{ $pub.title }}">
+    </div>
+    {{ end }}
+    <div class="project-card-body">
+      <h3>{{ $pub.title }}</h3>
+      <div class="meta">{{ $pub.venue }} {{ $pub.year }}</div>
+      {{ with $pub.tldr }}<div class="tldr">{{ . }}</div>{{ end }}
+      {{ with $pub.tags }}
+      <div class="tags">
+        {{ range . }}<span class="tag">{{ . }}</span>{{ end }}
+      </div>
+      {{ end }}
+    </div>
+  </a>
+  {{ end }}
+</div>
+{{ else }}
+<p class="text-dim">No project pages available yet.</p>
+{{ end }}
+
+{{ end }}

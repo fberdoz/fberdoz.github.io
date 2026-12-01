@@ -1,0 +1,110 @@
+{{ define "main" }}
+{{ $teaching := .Site.Data.teaching }}
+
+<div class="article-header">
+  <h1>Teaching</h1>
+  <p class="text-dim">Teaching assistant &amp; project supervision as part of the <a href="https://disco.ethz.ch">Distributed Computing Group</a> at ETH Zürich, for Prof. Roger Wattenhofer.</p>
+</div>
+
+<!-- Teaching Assistant -->
+<section class="cv-section">
+  {{ with $teaching.teaching_assistant }}
+    {{ range . }}
+    <div class="teaching-entry">
+      <span class="teaching-title">{{ .title }}</span>
+      <span class="teaching-semesters">
+        {{- range .semesters -}}
+          {{- $p := split . " " -}}
+          {{- $t := index $p 0 -}}
+          {{- $y := index $p 1 -}}
+          {{- $tn := "Spring" -}}{{ if eq $t "HS" }}{{ $tn = "Fall" }}{{ end -}}
+          <span class="semester-tag">{{ $tn }} 20{{ $y }}</span>
+        {{- end -}}
+      </span>
+    </div>
+    {{ end }}
+  {{ else }}
+    <p class="text-dim" style="font-size:.9rem">Coming soon.</p>
+  {{ end }}
+</section>
+
+<!-- Guides -->
+{{ $guides := .Pages }}
+{{ with $guides }}
+<section class="cv-section">
+  <h2>Guides</h2>
+  <ul class="post-list">
+    {{ range . }}
+    <li>
+      <a class="post-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+      {{ with .Description }}<p class="text-dim" style="font-size:.85rem;margin:.25rem 0 0">{{ . }}</p>{{ end }}
+    </li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}
+
+<!-- Project Supervision -->
+<section class="cv-section">
+  <h2>Project Supervision <span class="text-dim" style="font-weight:400;font-size:.9rem">{{ len $teaching.supervision }} projects</span> <span class="teaching-legend">w/ co-supervisor</span></h2>
+
+  {{/* ---- Current ---- */}}
+  {{ $current := where $teaching.supervision "status" "current" }}
+  {{ with $current }}
+  <h3 class="teaching-semester">Current</h3>
+  {{ range . }}
+  <div class="teaching-entry">
+    {{ if eq .type "M" }}<span class="type-badge type-badge--master">Master's thesis</span>
+    {{ else if eq .type "B" }}<span class="type-badge type-badge--bachelor">Bachelor's thesis</span>
+    {{ else if eq .type "G" }}<span class="type-badge type-badge--guided">Guided research</span>
+    {{ else }}<span class="type-badge type-badge--semester">Semester project</span>
+    {{ end }}
+    <span class="teaching-title">{{ with .student }}<span class="teaching-student">{{ . }}</span> · {{ end }}{{ .title }}</span>
+    {{ with .cosupervisor }}<span class="teaching-cosup">w/ {{ . }}</span>{{ end }}
+  </div>
+  {{ end }}
+  {{ end }}
+
+  {{/* ---- Past (grouped by semester, reverse-chronological) ---- */}}
+  {{ $past := where $teaching.supervision "status" "past" }}
+  {{ $semesters := slice }}
+  {{ range $past }}
+    {{ $semesters = $semesters | append .semester }}
+  {{ end }}
+  {{ $semesters = $semesters | uniq }}
+
+  {{ $sorted := slice }}
+  {{ range $semesters }}
+    {{ $parts := split . " " }}
+    {{ $term := index $parts 0 }}
+    {{ $year := index $parts 1 }}
+    {{ $termOrder := "0" }}
+    {{ if eq $term "HS" }}{{ $termOrder = "1" }}{{ end }}
+    {{ $key := printf "%s%s" $year $termOrder }}
+    {{ $sorted = $sorted | append (dict "key" $key "semester" .) }}
+  {{ end }}
+  {{ $sorted = sort $sorted "key" "desc" }}
+
+  {{ range $sorted }}
+    {{ $sem := .semester }}
+    {{ $semParts := split $sem " " }}
+    {{ $termCode := index $semParts 0 }}
+    {{ $shortYear := index $semParts 1 }}
+    {{ $termName := "Spring" }}{{ if eq $termCode "HS" }}{{ $termName = "Fall" }}{{ end }}
+    {{ $fullYear := printf "20%s" $shortYear }}
+    <h3 class="teaching-semester">{{ $termName }} {{ $fullYear }}</h3>
+    {{ range where $past "semester" $sem }}
+    <div class="teaching-entry">
+      {{ if eq .type "M" }}<span class="type-badge type-badge--master">Master's thesis</span>
+      {{ else if eq .type "B" }}<span class="type-badge type-badge--bachelor">Bachelor's thesis</span>
+      {{ else if eq .type "G" }}<span class="type-badge type-badge--guided">Guided research</span>
+      {{ else }}<span class="type-badge type-badge--semester">Semester project</span>
+      {{ end }}
+      <span class="teaching-title">{{ with .student }}<span class="teaching-student">{{ . }}</span> · {{ end }}{{ .title }}</span>
+      {{ with .cosupervisor }}<span class="teaching-cosup">w/ {{ . }}</span>{{ end }}
+    </div>
+    {{ end }}
+  {{ end }}
+</section>
+
+{{ end }}

@@ -1,0 +1,79 @@
+name: Deploy Hugo site to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  repository_dispatch:
+    types: [knowledge-base-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout website repo
+        uses: actions/checkout@v4
+
+      - name: Pull data from knowledge-base
+        uses: actions/checkout@v4
+        with:
+          repository: fberdoz/knowledge-base
+          path: _kb
+          sparse-checkout: |
+            cv
+            projects
+            notes/guides
+          token: ${{ secrets.KB_PAT }}
+
+      - name: Init project submodules
+        env:
+          KB_PAT: ${{ secrets.KB_PAT }}
+        run: bash scripts/init-submodules.sh
+
+      - name: Prepare site content
+        run: bash scripts/prepare-content.sh
+
+      - name: Cache converted PNG assets
+        id: png-cache
+        uses: actions/cache@v4
+        with:
+          path: static/projects
+          key: project-pngs-${{ hashFiles('content/projects/*.md', 'static/projects/*/assets/*.pdf') }}
+
+      - name: Convert PDF assets to PNG
+        if: steps.png-cache.outputs.cache-hit != 'true'
+        run: bash scripts/convert-pdf-assets.sh
+
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.155.2'
+          extended: true
+
+      - name: Build
+        run: hugo --minify
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

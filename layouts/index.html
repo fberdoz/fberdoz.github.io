@@ -1,0 +1,26 @@
+{{ define "main" }}
+
+<section class="hero">
+  {{ with .Site.Params.profileImage }}
+  <div class="hero-photo-wrap">
+    <img class="hero-photo" src="{{ . | absURL }}" alt="Profile photo">
+  </div>
+  {{ end }}
+  <div class="hero-text">
+    <p class="hero-greeting">Hi, I'm</p>
+    <h1>{{ .Site.Data.cv.first_name }} {{ .Site.Data.cv.last_name | default .Site.Title }}</h1>
+    <p class="hero-role">{{ .Site.Data.cv.title }}</p>
+    <p class="hero-affiliation">{{ .Site.Data.cv.affiliation }}</p>
+    <div class="hero-social">
+      {{ partial "social-icons.html" . }}
+    </div>
+  </div>
+</section>
+
+<section class="bio mb-2">
+  {{ .Site.Data.cv.bio | markdownify }}
+</section>
+
+{{ partial "news.html" . }}
+
+{{ end }}

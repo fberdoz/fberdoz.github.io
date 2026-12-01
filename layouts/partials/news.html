@@ -1,0 +1,15 @@
+{{ $news := where .Site.RegularPages "Section" "news" }}
+{{ $news = sort $news "Date" "desc" }}
+{{ if $news }}
+<section class="mt-2">
+  <h2>News</h2>
+  <ul class="news-list">
+    {{ range first 10 $news }}
+    <li>
+      <span class="news-date">{{ .Date.Format "Jan 2006" }}</span>
+      <span>{{ .RawContent | markdownify }}</span>
+    </li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}

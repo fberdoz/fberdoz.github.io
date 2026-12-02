@@ -3,7 +3,7 @@ languageCode = "en-us"
 title = "Frédéric Berdoz"
 
 [params]
-  description = "Personal website of Frédéric Berdoz — PhD student at ETH Zürich"
+  description = "Personal website of Frédéric Berdoz, researcher at ElevenLabs and ETH Zürich"
   profileImage = "img/prof_pic.jpg"
   favicon = "img/favicon_fb.png"
 

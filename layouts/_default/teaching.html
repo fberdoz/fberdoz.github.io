@@ -56,7 +56,6 @@
   <div class="teaching-entry">
     {{ if eq .type "M" }}<span class="type-badge type-badge--master">Master's thesis</span>
     {{ else if eq .type "B" }}<span class="type-badge type-badge--bachelor">Bachelor's thesis</span>
-    {{ else if eq .type "G" }}<span class="type-badge type-badge--guided">Guided research</span>
     {{ else }}<span class="type-badge type-badge--semester">Semester project</span>
     {{ end }}
     <span class="teaching-title">{{ with .student }}<span class="teaching-student">{{ . }}</span> · {{ end }}{{ .title }}</span>
@@ -97,8 +96,7 @@
     <div class="teaching-entry">
       {{ if eq .type "M" }}<span class="type-badge type-badge--master">Master's thesis</span>
       {{ else if eq .type "B" }}<span class="type-badge type-badge--bachelor">Bachelor's thesis</span>
-      {{ else if eq .type "G" }}<span class="type-badge type-badge--guided">Guided research</span>
-      {{ else }}<span class="type-badge type-badge--semester">Semester project</span>
+        {{ else }}<span class="type-badge type-badge--semester">Semester project</span>
       {{ end }}
       <span class="teaching-title">{{ with .student }}<span class="teaching-student">{{ . }}</span> · {{ end }}{{ .title }}</span>
       {{ with .cosupervisor }}<span class="teaching-cosup">w/ {{ . }}</span>{{ end }}
